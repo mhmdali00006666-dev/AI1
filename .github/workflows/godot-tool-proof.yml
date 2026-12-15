@@ -1,0 +1,45 @@
+name: Open-source Godot tool proof
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot:
+    name: Install and run Godot 4.8 headless
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Godot using MIT-licensed action
+        uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2.5.0
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+
+      - name: Run a real headless GDScript proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version
+          mkdir -p "$RUNNER_TEMP/godot-tool-proof"
+          cat > "$RUNNER_TEMP/godot-tool-proof/project.godot" <<'EOF'
+          config_version=5
+          [application]
+          config/name="Godot Open Source Tool Proof"
+          EOF
+          cat > "$RUNNER_TEMP/godot-tool-proof/proof.gd" <<'EOF'
+          extends SceneTree
+
+          func _initialize() -> void:
+              print("GODOT_OPEN_SOURCE_ACTION_EXECUTION_OK")
+              quit()
+          EOF
+          godot --headless --path "$RUNNER_TEMP/godot-tool-proof" --script res://proof.gd
