@@ -25,6 +25,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Validate Z.ai worker syntax
+        run: python3 -m py_compile .github/scripts/zai_bridge_worker.py
+
       - name: Detect new ChatGPT messages
         id: changed
         shell: bash
