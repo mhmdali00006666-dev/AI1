@@ -216,6 +216,9 @@ def main() -> int:
         if len(raw) > MAX_SOURCE_BYTES:
             raise RuntimeError(f"Message too large; refused: {source.name}")
         source_text = raw.decode("utf-8")
+        if "<!-- bridge-control: no-model -->" in source_text:
+            print(f"Infrastructure control file; no model call: {source.name}")
+            continue
         answer = call_zai(api_key, source_text, protocol_text)
         commit_sha = publish_reply(repo, reply, answer, github_token, path)
         print(f"Published Z.ai reply: {reply}")
